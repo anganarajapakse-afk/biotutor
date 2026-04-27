@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BioTutor AI — Your Biology Study Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,700;1,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#fdf8f0;
+  --cream2:#f7f0e3;
+  --green:#2a9d6e;
+  --green-light:#e8f7f1;
+  --green-dark:#1a6647;
+  --green-mid:#d4f0e4;
+  --amber:#f4a535;
+  --amber-light:#fef4e0;
+  --rose:#e8607a;
+  --rose-light:#fdeef1;
+  --blue:#4a7fd4;
+  --blue-light:#eaf0fb;
+  --text:#1e2030;
+  --text2:#4a4f6a;
+  --text3:#9a9fb4;
+  --border:#e4ddd0;
+  --white:#ffffff;
+  --shadow:0 4px 24px rgba(0,0,0,0.08);
+  --rad:14px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);min-height:100vh}
+
+/* NAV */
+.nav{background:white;border-bottom:1px solid var(--border);height:56px;display:flex;align-items:center;padding:0 1.5rem;gap:10px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+.nav-logo{display:flex;align-items:center;gap:9px}
+.logo-orb{width:34px;height:34px;background:linear-gradient(135deg,var(--green),#4fc898);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 2px 8px rgba(42,157,110,.3)}
+.logo-name{font-family:'Lora',serif;font-size:18px;font-weight:700;color:var(--text)}
+.logo-name span{color:var(--green)}
+.logo-tag{font-size:10px;color:var(--text3);font-weight:600;letter-spacing:.07em;text-transform:uppercase}
+.nav-right{margin-left:auto;font-size:12px;color:var(--text3);font-weight:500}
+.nav-dot{display:inline-block;width:8px;height:8px;background:var(--green);border-radius:50%;margin-right:5px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* HERO */
+.hero{background:linear-gradient(155deg,var(--cream) 0%,#edf9f4 50%,var(--cream2) 100%);padding:3rem 1.5rem 2rem;text-align:center;border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+.hero::before{content:'🧬';font-size:300px;position:absolute;top:-60px;right:-60px;opacity:.04;transform:rotate(15deg)}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:var(--green-light);border:1px solid var(--green-mid);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:700;color:var(--green-dark);margin-bottom:1rem}
+.hero h1{font-family:'Lora',serif;font-size:clamp(28px,5vw,48px);font-weight:700;color:var(--text);line-height:1.2;margin-bottom:.6rem}
+.hero h1 em{font-style:italic;color:var(--green)}
+.hero-sub{font-size:15px;color:var(--text2);max-width:500px;margin:0 auto 1.75rem;line-height:1.65}
+/* MODE CARDS */
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;max-width:900px;margin:0 auto}
+.mode-card{background:white;border:2px solid var(--border);border-radius:var(--rad);padding:1.1rem;cursor:pointer;transition:all .18s;text-align:left}
+.mode-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.mode-card.active{border-color:var(--green);background:var(--green-light);box-shadow:0 4px 16px rgba(42,157,110,.15)}
+.mode-icon{font-size:26px;margin-bottom:.5rem;display:block}
+.mode-title{font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:2px}
+.mode-desc{font-size:11.5px;color:var(--text3);line-height:1.4}
+.mode-card.active .mode-title{color:var(--green-dark)}
+.mode-card.active .mode-desc{color:var(--green)}
+
+/* MAIN LAYOUT */
+.main{max-width:860px;margin:0 auto;padding:1.5rem}
+
+/* CHAT CONTAINER */
+.chat-wrap{background:white;border:1px solid var(--border);border-radius:var(--rad);overflow:hidden;box-shadow:var(--shadow)}
+.chat-header{background:var(--green-light);border-bottom:1px solid var(--green-mid);padding:.9rem 1.25rem;display:flex;align-items:center;gap:10px}
+.chat-header-icon{font-size:20px}
+.chat-header-title{font-size:14px;font-weight:700;color:var(--green-dark)}
+.chat-header-sub{font-size:11.5px;color:var(--green);margin-top:1px}
+.chat-messages{height:420px;overflow-y:auto;padding:1.25rem;display:flex;flex-direction:column;gap:14px}
+.chat-messages::-webkit-scrollbar{width:5px}
+.chat-messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* MESSAGES */
+.msg{display:flex;gap:9px;align-items:flex-start;animation:msgIn .25s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{flex-direction:row-reverse}
+.msg-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.msg.ai .msg-avatar{background:linear-gradient(135deg,var(--green),#4fc898);color:white}
+.msg.user .msg-avatar{background:var(--amber-light);border:1px solid #f4e0b0}
+.msg-bubble{max-width:78%;padding:10px 14px;border-radius:14px;font-size:13.5px;line-height:1.65}
+.msg.ai .msg-bubble{background:var(--cream2);border:1px solid var(--border);color:var(--text);border-top-left-radius:4px}
+.msg.user .msg-bubble{background:var(--green);color:white;border-top-right-radius:4px}
+.msg-bubble h3{font-size:14px;font-weight:700;margin-bottom:.4rem;color:var(--green-dark)}
+.msg.user .msg-bubble h3{color:white}
+.msg-bubble ul{padding-left:1.1rem;margin:.3rem 0}
+.msg-bubble li{margin-bottom:.2rem}
+.msg-bubble strong{font-weight:700}
+.msg-bubble .mark-box{background:var(--green-light);border:1px solid var(--green-mid);border-radius:8px;padding:8px 11px;margin:.5rem 0;font-size:13px}
+.msg-bubble .warn-box{background:var(--rose-light);border:1px solid #f4c0c8;border-radius:8px;padding:8px 11px;margin:.5rem 0;font-size:13px;color:var(--rose)}
+.typing{display:flex;gap:5px;align-items:center;padding:10px 14px;background:var(--cream2);border:1px solid var(--border);border-radius:14px;border-top-left-radius:4px;width:fit-content}
+.typing span{width:7px;height:7px;background:var(--text3);border-radius:50%;animation:bounce .9s infinite}
+.typing span:nth-child(2){animation-delay:.15s}
+.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+/* INPUT AREA */
+.chat-input-area{border-top:1px solid var(--border);padding:1rem 1.25rem;background:white}
+.quick-prompts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.75rem}
+.qp{padding:5px 12px;border-radius:20px;border:1px solid var(--border);font-size:11.5px;cursor:pointer;background:var(--cream);color:var(--text2);font-weight:500;transition:all .15s;font-family:'DM Sans',sans-serif}
+.qp:hover{border-color:var(--green);color:var(--green);background:var(--green-light)}
+.input-row{display:flex;gap:8px;align-items:flex-end}
+.input-wrap{flex:1;position:relative}
+.input-wrap textarea{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:12px;font-size:13.5px;resize:none;outline:none;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--cream);transition:border .2s;line-height:1.5;min-height:44px;max-height:120px}
+.input-wrap textarea:focus{border-color:var(--green);background:white}
+.input-wrap textarea::placeholder{color:var(--text3)}
+.send-btn{width:44px;height:44px;border-radius:12px;border:none;background:var(--green);color:white;font-size:18px;cursor:pointer;flex-shrink:0;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.send-btn:hover{background:var(--green-dark);transform:scale(1.05)}
+.send-btn:disabled{background:var(--border);cursor:not-allowed;transform:none}
+
+/* MODE SPECIFIC FORMS */
+.mode-form{background:var(--cream2);border:1px solid var(--border);border-radius:var(--rad);padding:1.25rem;margin-bottom:1rem}
+.form-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:.75rem;display:flex;align-items:center;gap:7px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:.75rem}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:11.5px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.form-group select,.form-group input{padding:8px 11px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;outline:none;background:white;color:var(--text);font-family:'DM Sans',sans-serif;transition:border .2s}
+.form-group select:focus,.form-group input:focus{border-color:var(--green)}
+.gen-btn{width:100%;padding:10px;border:none;border-radius:10px;background:var(--green);color:white;font-size:13.5px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:7px}
+.gen-btn:hover{background:var(--green-dark)}
+.gen-btn:disabled{background:var(--border);cursor:not-allowed}
+
+/* WELCOME MESSAGE */
+.welcome{text-align:center;padding:2rem 1rem}
+.welcome-icon{font-size:48px;margin-bottom:.75rem;display:block}
+.welcome h3{font-family:'Lora',serif;font-size:18px;font-weight:700;color:var(--text);margin-bottom:.4rem}
+.welcome p{font-size:13px;color:var(--text3);line-height:1.6}
+
+/* API KEY BANNER */
+.key-banner{background:#fffbea;border-bottom:2px solid #f4a535;padding:.85rem 1.5rem;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.key-banner.hidden{display:none}
+.key-banner p{font-size:13px;color:#6b4c00;font-weight:500;flex:1}
+.key-banner p a{color:var(--green);font-weight:700;text-decoration:none}
+.key-input-wrap{display:flex;gap:7px;align-items:center}
+.key-input-wrap input{padding:7px 12px;border:1.5px solid #f4a535;border-radius:9px;font-size:12.5px;width:260px;outline:none;font-family:"DM Sans",sans-serif;background:white}
+.key-save-btn{padding:7px 16px;background:var(--green);color:white;border:none;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:"DM Sans",sans-serif;white-space:nowrap}
+.key-save-btn:hover{background:var(--green-dark)}
+
+/* SETTINGS MODAL */
+.settings-btn{background:var(--green-light);border:1.5px solid var(--green-mid);color:var(--green-dark);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:"DM Sans",sans-serif;display:flex;align-items:center;gap:5px;transition:all .15s}
+.settings-btn:hover{background:var(--green-mid)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:1000;display:flex;align-items:center;justify-content:center;animation:fadeIn .2s ease}
+.modal-overlay.hidden{display:none}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:white;border-radius:20px;padding:2rem;max-width:440px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.2);animation:slideUp .25s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.modal h3{font-family:"Lora",serif;font-size:20px;font-weight:700;color:var(--text);margin-bottom:.4rem}
+.modal p{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:1.25rem}
+.modal p a{color:var(--green);font-weight:700;text-decoration:none}
+.modal-label{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.4rem;display:block}
+.modal-input{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;outline:none;font-family:"DM Sans",sans-serif;color:var(--text);background:var(--cream);margin-bottom:1rem;transition:border .2s}
+.modal-input:focus{border-color:var(--green);background:white}
+.modal-btns{display:flex;gap:8px}
+.modal-save{flex:1;padding:10px;background:var(--green);color:white;border:none;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:"DM Sans",sans-serif;transition:all .15s}
+.modal-save:hover{background:var(--green-dark)}
+.modal-cancel{padding:10px 18px;background:transparent;color:var(--text2);border:1.5px solid var(--border);border-radius:10px;font-size:13.5px;cursor:pointer;font-family:"DM Sans",sans-serif;transition:all .15s}
+.modal-cancel:hover{background:var(--cream)}
+.modal-status{font-size:12px;font-weight:600;padding:6px 12px;border-radius:8px;margin-bottom:.75rem;display:none}
+.modal-status.ok{background:var(--green-light);color:var(--green-dark);display:block}
+.modal-status.err{background:#fdeef1;color:#c0293d;display:block}
+</style>
+</head>
+<body>
+
+
+<div class="key-banner" id="key-banner">
+  <p>🔑 <strong>Almost there!</strong> Paste your free Google Gemini API key to activate BioTutor AI. Get yours free at <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a> → Get API Key (takes 2 minutes, completely free!)</p>
+  <div class="key-input-wrap">
+    <input type="password" id="key-input" placeholder="Paste your Gemini API key here…">
+    <button class="key-save-btn" onclick="saveKey()">✓ Activate</button>
+  </div>
+</div>
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="logo-orb">🧬</div>
+    <div>
+      <div class="logo-name">Bio<span>Tutor</span> AI</div>
+      <div class="logo-tag">Biology Study Assistant</div>
+    </div>
+  </div>
+  <div class="nav-right"><span class="nav-dot"></span>AI Powered · Edexcel IAL & IGCSE</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge">✨ Your personal biology tutor — available 24/7</div>
+  <h1>Learn biology the<br><em>smart way</em></h1>
+  <p class="hero-sub">Ask questions, generate exam practice, get lesson plans, and receive examiner-level feedback — all in one place.</p>
+  <div class="modes">
+    <div class="mode-card active" onclick="setMode('qa',this)">
+      <span class="mode-icon">💬</span>
+      <div class="mode-title">Ask a Question</div>
+      <div class="mode-desc">Get clear, exam-focused answers to any biology question</div>
+    </div>
+    <div class="mode-card" onclick="setMode('exam',this)">
+      <span class="mode-icon">📝</span>
+      <div class="mode-title">Generate Exam Questions</div>
+      <div class="mode-desc">Create questions & mark schemes instantly for any topic</div>
+    </div>
+    <div class="mode-card" onclick="setMode('lesson',this)">
+      <span class="mode-icon">📚</span>
+      <div class="mode-title">Create Lesson Plan</div>
+      <div class="mode-desc">Get structured lesson plans with objectives and activities</div>
+    </div>
+    <div class="mode-card" onclick="setMode('feedback',this)">
+      <span class="mode-icon">🎯</span>
+      <div class="mode-title">Mark My Answer</div>
+      <div class="mode-desc">Paste your answer and get examiner-style feedback & marks</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- EXAM GENERATOR FORM -->
+  <div class="mode-form" id="exam-form" style="display:none">
+    <div class="form-title">📝 Exam Question Generator</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Topic</label>
+        <input type="text" id="exam-topic" placeholder="e.g. Respiration, DNA profiling…">
+      </div>
+      <div class="form-group">
+        <label>Exam Board</label>
+        <select id="exam-board">
+          <option>Edexcel IAL</option>
+          <option>Edexcel IGCSE</option>
+          <option>Cambridge CAIE</option>
+          <option>AQA</option>
+          <option>OCR</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Question Type</label>
+        <select id="exam-type">
+          <option>Short answer (2–4 marks)</option>
+          <option>Extended answer (6–8 marks)</option>
+          <option>Multiple choice</option>
+          <option>Data analysis</option>
+          <option>Describe and explain</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Difficulty</label>
+        <select id="exam-diff">
+          <option>AS Level</option>
+          <option>A2 Level</option>
+          <option>IGCSE Higher</option>
+          <option>IGCSE Foundation</option>
+        </select>
+      </div>
+    </div>
+    <button class="gen-btn" id="exam-gen-btn" onclick="generateExamQ()">⚡ Generate Question + Mark Scheme</button>
+  </div>
+
+  <!-- LESSON PLAN FORM -->
+  <div class="mode-form" id="lesson-form" style="display:none">
+    <div class="form-title">📚 Lesson Plan Generator</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Topic</label>
+        <input type="text" id="lesson-topic" placeholder="e.g. Cell division, Ecology…">
+      </div>
+      <div class="form-group">
+        <label>Year Group / Level</label>
+        <select id="lesson-level">
+          <option>IGCSE Year 10</option>
+          <option>IGCSE Year 11</option>
+          <option>AS Level Year 12</option>
+          <option>A2 Level Year 13</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Lesson Duration</label>
+        <select id="lesson-dur">
+          <option>45 minutes</option>
+          <option>60 minutes</option>
+          <option>75 minutes</option>
+          <option>90 minutes</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Focus</label>
+        <select id="lesson-focus">
+          <option>Introduction / New concept</option>
+          <option>Exam skills & practice</option>
+          <option>Revision & consolidation</option>
+          <option>Practical / Investigation</option>
+        </select>
+      </div>
+    </div>
+    <button class="gen-btn" id="lesson-gen-btn" onclick="generateLesson()">📋 Generate Lesson Plan</button>
+  </div>
+
+  <!-- FEEDBACK FORM -->
+  <div class="mode-form" id="feedback-form" style="display:none">
+    <div class="form-title">🎯 Examiner Feedback on Your Answer</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Question / Topic</label>
+        <input type="text" id="fb-question" placeholder="e.g. Explain how enzymes are denatured (3 marks)">
+      </div>
+      <div class="form-group">
+        <label>Marks Available</label>
+        <select id="fb-marks">
+          <option>2 marks</option>
+          <option>3 marks</option>
+          <option>4 marks</option>
+          <option>5 marks</option>
+          <option>6 marks</option>
+          <option>8 marks</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="chat-wrap">
+    <div class="chat-header">
+      <div class="chat-header-icon" id="mode-icon">💬</div>
+      <div>
+        <div class="chat-header-title" id="mode-title">Ask a Biology Question</div>
+        <div class="chat-header-sub" id="mode-sub">Friendly, exam-focused answers for students & teachers</div>
+      </div>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="welcome">
+        <span class="welcome-icon">🌱</span>
+        <h3>Hello! I'm BioTutor AI 👋</h3>
+        <p>I'm here to help with biology questions, exam practice, lesson planning, and answer feedback.<br>Choose a mode above and let's get started!</p>
+        <div style="margin-top:1rem;background:#fff8e1;border:1.5px solid #f4a535;border-radius:12px;padding:1rem;text-align:left">
+          <p style="font-size:13px;color:#7a4f00;font-weight:600;margin-bottom:.5rem">🔑 First time? Add your free API key to activate!</p>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="password" id="inline-key" placeholder="Paste your Gemini API key (AIzaSy...)" style="flex:1;padding:8px 12px;border:1.5px solid #f4a535;border-radius:9px;font-size:13px;outline:none;font-family:DM Sans,sans-serif">
+            <button onclick="saveInlineKey()" style="padding:8px 16px;background:#f4a535;color:white;border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:DM Sans,sans-serif">Activate ✓</button>
+          </div>
+          <p style="font-size:11px;color:#9a7000;margin-top:.4rem">Get your free key at <a href="https://aistudio.google.com/apikey" target="_blank" style="color:#f4a535;font-weight:700">aistudio.google.com/apikey</a></p>
+        </div>
+      </div>
+    </div>
+    <div class="chat-input-area">
+      <div class="quick-prompts" id="quick-prompts">
+        <span class="qp" onclick="usePrompt(this)">Explain photosynthesis</span>
+        <span class="qp" onclick="usePrompt(this)">What is osmosis?</span>
+        <span class="qp" onclick="usePrompt(this)">How does DNA replication work?</span>
+        <span class="qp" onclick="usePrompt(this)">Describe aerobic respiration</span>
+      </div>
+      <div class="input-row">
+        <div class="input-wrap">
+          <textarea id="user-input" placeholder="Type your question here…" rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        </div>
+        <button class="send-btn" id="send-btn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentMode = 'qa';
+let isLoading = false;
+let conversationHistory = [];
+let GEMINI_API_KEY = localStorage.getItem('gemini_key') || '';
+
+const modeConfig = {
+  qa: {
+    icon: '💬',
+    title: 'Ask a Biology Question',
+    sub: 'Friendly, exam-focused answers for students & teachers',
+    placeholder: 'Type your biology question here…',
+    prompts: ['Explain photosynthesis', 'What is osmosis?', 'How does DNA replication work?', 'Describe aerobic respiration']
+  },
+  exam: {
+    icon: '📝',
+    title: 'Exam Question Generator',
+    sub: 'Generate questions with full mark schemes instantly',
+    placeholder: 'Or type a topic and click Generate above…',
+    prompts: ['Generate a rigor mortis question', 'Make a DNA profiling question', 'Create an enzyme kinetics question', 'Generate an ecology food chain question']
+  },
+  lesson: {
+    icon: '📚',
+    title: 'Lesson Plan Creator',
+    sub: 'Structured plans with objectives, activities & resources',
+    placeholder: 'Or describe the lesson you need…',
+    prompts: ['Plan a lesson on cell division', 'Plan a photosynthesis practical', 'Plan a revision lesson on genetics', 'Plan an introduction to immunity']
+  },
+  feedback: {
+    icon: '🎯',
+    title: 'Examiner Answer Feedback',
+    sub: 'Paste your answer below to get marks and expert feedback',
+    placeholder: 'Paste your student answer here…',
+    prompts: ['Mark my answer on respiration', 'Check my enzyme answer', 'Give feedback on my genetics response', 'Mark my ecology answer']
+  }
+};
+
+const systemPrompts = {
+  qa: `You are BioTutor AI — a warm, encouraging, and highly knowledgeable biology tutor specialising in Edexcel IAL and IGCSE Biology. 
+
+Your role is to:
+- Give clear, accurate, exam-focused answers
+- Use the EXACT language that examiners reward in mark schemes
+- Explain concepts in a friendly, accessible way for students
+- Point out common mistakes students make
+- Use bullet points, bold key terms, and structured explanations
+- Always include the examiner-level phrasing in your answer
+
+Format your responses with:
+- A clear main explanation
+- Key examiner phrases (marked with ✅)
+- Common mistakes to avoid (marked with ❌)
+- A helpful tip or memory aid where relevant
+
+Be warm, encouraging, and supportive. Never make the student feel bad for not knowing something.`,
+
+  exam: `You are BioTutor AI — an expert biology examiner specialising in Edexcel IAL and IGCSE Biology mark schemes.
+
+Generate exam questions with FULL mark schemes. Always include:
+
+**QUESTION:** [The exam-style question with marks in brackets]
+
+**MARK SCHEME:**
+- List each marking point clearly
+- Use the exact language examiners accept
+- Indicate marks awarded per point
+- Include any "allow" or "do not accept" guidance
+
+**MODEL ANSWER:** A complete, full-mark response written in examiner-expected language
+
+**COMMON MISTAKES:** What students typically write that scores 0
+
+Make questions challenging, specification-accurate, and realistic. Use command words correctly (describe, explain, evaluate, suggest).`,
+
+  lesson: `You are BioTutor AI — an experienced biology teacher creating detailed lesson plans for Edexcel IAL and IGCSE Biology.
+
+Create structured lesson plans that include:
+
+**LESSON OVERVIEW**
+- Topic, level, duration, learning objectives (3–4 SMART objectives)
+
+**STARTER (5–10 min)**
+- Engaging activity to activate prior knowledge
+
+**MAIN TEACHING (core of the lesson)**
+- Structured explanation with teacher talk points
+- Student activities with timings
+- Key questions to ask the class
+- Differentiation strategies
+
+**PRACTICE ACTIVITY**
+- Exam-style questions or tasks
+
+**PLENARY (5–10 min)**
+- Consolidation activity or exit ticket
+
+**RESOURCES NEEDED**
+- List of materials, equipment
+
+**EXAM TIPS FOR STUDENTS**
+- Key phrases and common errors for this topic
+
+Be practical, detailed, and teacher-friendly. Format clearly with headers and timings.`,
+
+  feedback: `You are BioTutor AI — acting as a warm but rigorous biology examiner giving feedback on student answers.
+
+When marking an answer:
+
+**MARKS AWARDED: X / Y**
+
+**WHAT YOU DID WELL ✅**
+- List the correct points made
+
+**MARKS MISSED ❌**
+- Explain what was missing or incorrectly phrased
+- Show the EXACT examiner language needed
+
+**IMPROVED ANSWER 💡**
+- Write a full-mark version using correct examiner language
+
+**EXAMINER TIP 🎯**
+- One key piece of advice to help next time
+
+Be encouraging and constructive. Explain WHY phrases score marks. Never just say "wrong" — always show what should have been written instead. The goal is to help the student understand, not just criticise.`
+};
+
+function setMode(mode, el) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+
+  const cfg = modeConfig[mode];
+  document.getElementById('mode-icon').textContent = cfg.icon;
+  document.getElementById('mode-title').textContent = cfg.title;
+  document.getElementById('mode-sub').textContent = cfg.sub;
+  document.getElementById('user-input').placeholder = cfg.placeholder;
+
+  // Show/hide forms
+  ['exam-form','lesson-form','feedback-form'].forEach(id => document.getElementById(id).style.display = 'none');
+  if(mode === 'exam') document.getElementById('exam-form').style.display = 'block';
+  if(mode === 'lesson') document.getElementById('lesson-form').style.display = 'block';
+  if(mode === 'feedback') document.getElementById('feedback-form').style.display = 'block';
+
+  // Update quick prompts
+  const qpWrap = document.getElementById('quick-prompts');
+  qpWrap.innerHTML = cfg.prompts.map(p => `<span class="qp" onclick="usePrompt(this)">${p}</span>`).join('');
+
+  // Clear conversation for new mode
+  conversationHistory = [];
+  const msgs = document.getElementById('chat-messages');
+  msgs.innerHTML = `<div class="welcome">
+    <span class="welcome-icon">${cfg.icon}</span>
+    <h3>${cfg.title}</h3>
+    <p>${cfg.sub}</p>
+  </div>`;
+}
+
+function usePrompt(el) {
+  document.getElementById('user-input').value = el.textContent;
+  autoResize(document.getElementById('user-input'));
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKey(e) {
+  if(e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function addMessage(role, content) {
+  const msgs = document.getElementById('chat-messages');
+  // Remove welcome if present
+  const welcome = msgs.querySelector('.welcome');
+  if(welcome) welcome.remove();
+
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  const avatar = role === 'ai' ? '🧬' : '👤';
+  div.innerHTML = `
+    <div class="msg-avatar">${avatar}</div>
+    <div class="msg-bubble">${formatMessage(content)}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function formatMessage(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^### (.*$)/gm, '<h3>$1</h3>')
+    .replace(/^## (.*$)/gm, '<h3>$1</h3>')
+    .replace(/^# (.*$)/gm, '<h3>$1</h3>')
+    .replace(/✅ (.*?)(\n|$)/g, '<div class="mark-box">✅ $1</div>')
+    .replace(/❌ (.*?)(\n|$)/g, '<div class="warn-box">❌ $1</div>')
+    .replace(/^- (.*$)/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>')
+    .replace(/\n\n/g, '<br><br>')
+    .replace(/\n/g, '<br>');
+}
+
+function showTyping() {
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  div.id = 'typing-indicator';
+  div.innerHTML = `<div class="msg-avatar">🧬</div><div class="typing"><span></span><span></span><span></span></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-indicator');
+  if(t) t.remove();
+}
+
+async function sendMessage() {
+  if(!GEMINI_API_KEY) {
+    document.getElementById('key-banner').classList.remove('hidden');
+    document.getElementById('key-input').focus();
+    return;
+  }
+  if(isLoading) return;
+  const input = document.getElementById('user-input');
+  const text = input.value.trim();
+  if(!text) return;
+
+  addMessage('user', text);
+  input.value = '';
+  input.style.height = 'auto';
+  conversationHistory.push({ role: 'user', content: text });
+
+  isLoading = true;
+  document.getElementById('send-btn').disabled = true;
+  showTyping();
+
+  try {
+    // Gemini uses system_instruction separately — no need to inject into contents
+
+    // Build the full prompt
+    const sys = systemPrompts[currentMode];
+    const hist = conversationHistory.slice(0,-1).map(m => (m.role==='user'?'Student: ':'BioTutor: ')+m.content).join(' | ');
+    const last = conversationHistory[conversationHistory.length-1].content;
+    const fullPrompt = sys + ' ' + hist + ' Student: ' + last;
+
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`;
+    
+    const response = await fetch(geminiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: fullPrompt }] }],
+        generationConfig: { maxOutputTokens: 1500, temperature: 0.7 }
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json().catch(()=>({}));
+      console.error('Gemini error:', JSON.stringify(err));
+      const msg = err?.error?.message || 'API error ' + response.status;
+      throw new Error(msg);
+    }
+
+    const data = await response.json();
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response generated. Please try again.';
+    removeTyping();
+    addMessage('ai', reply);
+    conversationHistory.push({ role: 'assistant', content: reply });
+  } catch(err) {
+    removeTyping();
+    addMessage('ai', 'Oops! Something went wrong connecting to the AI. Please check your connection and try again. 🌿');
+  }
+
+  isLoading = false;
+  document.getElementById('send-btn').disabled = false;
+}
+
+async function generateExamQ() {
+  const topic = document.getElementById('exam-topic').value.trim() || 'Enzymes';
+  const board = document.getElementById('exam-board').value;
+  const type = document.getElementById('exam-type').value;
+  const diff = document.getElementById('exam-diff').value;
+
+  const prompt = `Generate a ${type} biology exam question on the topic of "${topic}" for ${board} ${diff}. Include a full mark scheme and model answer.`;
+  document.getElementById('user-input').value = prompt;
+  sendMessage();
+}
+
+async function generateLesson() {
+  const topic = document.getElementById('lesson-topic').value.trim() || 'Cell Division';
+  const level = document.getElementById('lesson-level').value;
+  const dur = document.getElementById('lesson-dur').value;
+  const focus = document.getElementById('lesson-focus').value;
+
+  const prompt = `Create a detailed ${dur} lesson plan for ${level} on the topic of "${topic}". Focus: ${focus}. Include objectives, starter, main teaching, activities, plenary, and exam tips.`;
+  document.getElementById('user-input').value = prompt;
+  sendMessage();
+}
+
+
+
+function saveInlineKey() {
+  const k = document.getElementById('inline-key').value.trim();
+  if(!k){ alert('Please paste your API key!'); return; }
+  if(!k.startsWith('AIza')){ alert('Gemini keys start with AIza — please check your key.'); return; }
+  GEMINI_API_KEY = k;
+  localStorage.setItem('gemini_key', k);
+  const msgs = document.getElementById('chat-messages');
+  msgs.innerHTML = '';
+  addMessage('ai', '🎉 **Activated!** BioTutor AI is ready. Ask me anything about biology! 🧬');
+}
+
+function saveKey() {
+  const k = document.getElementById('key-input').value.trim();
+  if(!k){ alert('Please paste your API key first!'); return; }
+  GEMINI_API_KEY = k;
+  localStorage.setItem('gemini_key', k);
+  document.getElementById('key-banner').classList.add('hidden');
+  addMessage('ai', '🎉 **API key saved!** BioTutor AI is now fully activated and ready to help. Choose a mode above and ask me anything about biology! 🧬');
+}
+
+function checkKey() {
+  if(GEMINI_API_KEY) {
+    document.getElementById('key-banner').classList.add('hidden');
+  }
+}
+
+// Run on load
+checkKey();
+
+
+function openSettings() {
+  document.getElementById('settings-modal').classList.remove('hidden');
+  const inp = document.getElementById('modal-key-input');
+  inp.value = GEMINI_API_KEY ? '••••••••••••••••' : '';
+  inp.focus();
+  document.getElementById('modal-status').style.display = 'none';
+}
+
+function closeSettings() {
+  document.getElementById('settings-modal').classList.add('hidden');
+}
+
+function closeOnOverlay(e) {
+  if(e.target.id === 'settings-modal') closeSettings();
+}
+
+function saveKeyFromModal() {
+  const inp = document.getElementById('modal-key-input');
+  const k = inp.value.trim();
+  const status = document.getElementById('modal-status');
+  
+  if(!k || k === '••••••••••••••••') {
+    status.className = 'modal-status err';
+    status.textContent = '⚠️ Please paste a valid API key first!';
+    return;
+  }
+  if(!k.startsWith('AIza')) {
+    status.className = 'modal-status err';
+    status.textContent = '⚠️ Gemini keys start with "AIza" — please check your key.';
+    return;
+  }
+  
+  GEMINI_API_KEY = k;
+  localStorage.setItem('gemini_key', k);
+  status.className = 'modal-status ok';
+  status.textContent = '✅ API key saved! BioTutor AI is activated.';
+  
+  setTimeout(() => {
+    closeSettings();
+    // Clear chat and show success
+    const msgs = document.getElementById('chat-messages');
+    msgs.innerHTML = '';
+    addMessage('ai', '🎉 **API key activated!** I am ready to help. Choose a mode above and ask me anything about biology! 🧬');
+  }, 1200);
+}
+
+// Auto resize textarea
+document.getElementById('user-input').addEventListener('input', function() { autoResize(this); });
+</script>
+
+
+<button onclick="openSettings()" style="position:fixed;bottom:24px;right:24px;z-index:500;background:var(--green);color:white;border:none;border-radius:50px;padding:12px 20px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 20px rgba(42,157,110,0.4);font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:7px;transition:all .2s" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">⚙️ API Key</button>
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay hidden" id="settings-modal" onclick="closeOnOverlay(event)">
+  <div class="modal">
+    <h3>⚙️ API Key Settings</h3>
+    <p>Paste your free <strong>Google Gemini API key</strong> below. Get yours free at <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a> — takes 2 minutes!</p>
+    <div class="modal-status" id="modal-status"></div>
+    <label class="modal-label">Your Gemini API Key</label>
+    <input type="password" class="modal-input" id="modal-key-input" placeholder="AIzaSy...">
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeSettings()">Cancel</button>
+      <button class="modal-save" onclick="saveKeyFromModal()">✓ Save &amp; Activate</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
